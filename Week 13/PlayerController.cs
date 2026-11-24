@@ -7,11 +7,12 @@ public class PlayerController : MonoBehaviour
 
     public int lives;
     private float speed;
+    private int weaponType;
     private bool invincible = false;
     private bool hasShield = false;
 
-
     private GameManager gameManager;
+
 
     private float horizontalInput;
     private float verticalInput;
@@ -29,7 +30,6 @@ public class PlayerController : MonoBehaviour
         speed = 5.0f;
         gameManager.ChangeLivesText(lives);
         shieldPrefab.SetActive(false);
-
     }
 
     // Update is called once per frame
@@ -45,30 +45,31 @@ public class PlayerController : MonoBehaviour
         {
             return;
         }
+        
         if (hasShield == true)
         {
             hasShield = false;
             shieldPrefab.SetActive(false);
             gameManager.ManagePowerupText(0);
-           gameManager.PlaySound(2);
+            gameManager.PlaySound(2);
             return;
 
         }
-       
         //lives = lives - 1;
         //lives -= 1;
+        GetComponent<SpriteRenderer>().color =
+            new Color(1, 1, 1, 0.4f);
         lives--;
         gameManager.ChangeLivesText(lives);
         invincible = true;
-        StartCoroutine(InvincibleOff());
-        GetComponent<SpriteRenderer>().color = new Color(1, 1, 1, 0.4f);
+        StartCoroutine(InvincibleOFF());
         if (lives == 0)
         {
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
             Destroy(this.gameObject);
         }
     }
-    IEnumerator InvincibleOff()
+    IEnumerator InvincibleOFF()
     {
         yield return new WaitForSeconds(2f);
         invincible = false;
@@ -102,17 +103,18 @@ public class PlayerController : MonoBehaviour
                     gameManager.ManagePowerupText(1);
                     break;
                 case 4:
-                    if (hasShield==false)
+                    //Picked up shield
+                    //Task 1: your shield code goes here
+                    if (hasShield == false)
                     {
-                        hasShield =true;
-                        shieldPrefab.SetActive(true); 
+                        hasShield = true;
+                        shieldPrefab.SetActive(true);
                     }
                     gameManager.ManagePowerupText(4);
                     break;
             }
         }
     }
-
     void Shooting()
     {
         if(Input.GetKeyDown(KeyCode.Space))
@@ -140,5 +142,13 @@ public class PlayerController : MonoBehaviour
             transform.position = new Vector3(transform.position.x, transform.position.y * -1, 0);
         }
 
+        if (transform.position.y > 0)
+        {
+            transform.position = new Vector3(transform.position.x, 0, 0);
+        }
+        if (transform.position.y <= -3)
+        {
+            transform.position = new Vector3(transform.position.x, -3, 0);
+        }
     }
 }
